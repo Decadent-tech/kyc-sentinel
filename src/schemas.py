@@ -9,7 +9,7 @@ class ApplicantCase(BaseModel):
     full_name: str
     date_of_birth: str
     nationality: str
-    document_number: str
+    document_number: str | None = None
     pep_declared: bool = False
 
 
@@ -18,13 +18,13 @@ class ExtractedFields(BaseModel):
     full_name: str
     date_of_birth: str
     nationality: str
-    document_number: str
+    document_number: str | None = None
     pep_declared: bool
 
 
 # 3. Screening results
 class ScreeningResult(BaseModel):
-    sanctions_match: bool
+    sanctions_status: Literal["match", "no_match", "not_screened"]
     pep_match: bool
     screening_notes: list[str] = Field(default_factory=list)
 

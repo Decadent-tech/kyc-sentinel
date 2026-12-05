@@ -35,23 +35,28 @@ def screen_node(state):
 
     extracted = state["extracted"]
 
-    # Simulated screening results.
-    sanctions_match = (
-        extracted.document_number.endswith("99")
-    )
+    # Simulated screening results. Missing identifiers are not a clean result.
+    if extracted.document_number is None:
+        sanctions_status = "not_screened"
+    elif extracted.document_number.endswith("99"):
+        sanctions_status = "match"
+    else:
+        sanctions_status = "no_match"
 
     pep_match = extracted.pep_declared
 
     notes = []
 
-    if sanctions_match:
+    if sanctions_status == "match":
         notes.append("Possible sanctions match")
+    elif sanctions_status == "not_screened":
+        notes.append("Sanctions screening not performed: document number missing")
 
     if pep_match:
         notes.append("PEP match detected")
 
     screening = ScreeningResult(
-        sanctions_match=sanctions_match,
+        sanctions_status=sanctions_status,
         pep_match=pep_match,
         screening_notes=notes
     )
@@ -63,20 +68,27 @@ def screen_node(state):
 
 
 # NODE 3: Risk assessment
+
 def risk_node(state):
 
     screening = state["screening"]
+    extracted = state["extracted"]
 
     score = 20
     reasons = []
 
-    if screening.sanctions_match:
+    if screening.sanctions_status == "match":
         score += 80
         reasons.append("Possible sanctions match")
 
     if screening.pep_match:
         score += 50
         reasons.append("PEP match detected")
+
+    # New rule: missing document number
+    if not extracted.document_number:
+        score += 25
+        reasons.append("Document number missing")
 
     score = min(score, 100)
 
@@ -97,6 +109,7 @@ def risk_node(state):
         "risk": risk,
         "path": state["path"] + ["risk"]
     }
+
 
 
 # NODE 4: Human review

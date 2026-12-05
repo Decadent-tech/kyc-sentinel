@@ -3,7 +3,13 @@ from typing import TypedDict
 
 from langgraph.graph import StateGraph, END
 
-from src.schemas import ApplicantCase
+from src.schemas import (
+    ApplicantCase,
+    ExtractedFields,
+    ScreeningResult,
+    RiskScore,
+    HumanDecision
+)
 from src.nodes import (
     extract_node,
     screen_node,
@@ -14,16 +20,20 @@ from src.nodes import (
 
 # Shared state travelling through the graph
 class WorkflowState(TypedDict, total=False):
+
     applicant: ApplicantCase
-    extracted: object
-    screening: object
-    risk: object
-    human_decision: object
+    extracted: ExtractedFields
+    screening: ScreeningResult
+    risk: RiskScore
+    human_decision: HumanDecision
     path: list[str]
 
 
 # Conditional routing after risk assessment
 def route_after_risk(state):
+
+    if state["screening"].sanctions_status == "not_screened":
+        return "human_review"
 
     risk = state["risk"]
 
@@ -71,41 +81,38 @@ builder.add_edge("human_review", END)
 # Compile graph
 kyc_graph = builder.compile()
 
+# Run sample workflow only when this file is executed directly
+if __name__ == "__main__":
+    # Sample applicant
+    sample_applicant = ApplicantCase(
+        case_id="KYC-001",
+        full_name="Alex Morgan",
+        date_of_birth="1990-05-15",
+        nationality="Indian",
+        document_number="IND12345",
+        pep_declared=True
+    )
 
-# Sample applicant
-sample_applicant = ApplicantCase(
-    case_id="KYC-001",
-    full_name="Alex Morgan",
-    date_of_birth="1990-05-15",
-    nationality="Indian",
-    document_number="IND12345",
-    pep_declared=False
-)
+    # Initial state
+    initial_state = {
+        "applicant": sample_applicant,
+        "path": []
+    }
 
+    # Execute graph
+    final_state = kyc_graph.invoke(initial_state)
 
-# Initial state
-initial_state = {
-    "applicant": sample_applicant,
-    "path": []
-}
+    # Print execution path
+    print("\nWORKFLOW PATH:")
+    print(" -> ".join(final_state["path"]))
 
+    # Print final state
+    print("\nFINAL STATE:")
 
-# Execute graph
-final_state = kyc_graph.invoke(initial_state)
+    for key, value in final_state.items():
 
+        if hasattr(value, "model_dump"):
+            print(key, ":", value.model_dump())
 
-# Print execution path
-print("\nWORKFLOW PATH:")
-print(" -> ".join(final_state["path"]))
-
-
-# Print final state
-print("\nFINAL STATE:")
-
-for key, value in final_state.items():
-
-    if hasattr(value, "model_dump"):
-        print(key, ":", value.model_dump())
-
-    else:
-        print(key, ":", value)
+        else:
+            print(key, ":", value)
