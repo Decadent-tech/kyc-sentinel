@@ -1,5 +1,6 @@
 
 import pytest
+from pydantic import ValidationError
 
 from src.graph import WorkflowState, kyc_graph
 from src.schemas import ApplicantCase
@@ -65,3 +66,33 @@ def test_kyc_workflow(
 
     # Check human review routing
     assert ("human_decision" in result) == expected_review
+
+
+@pytest.mark.parametrize("document_number", ["", "   ", None])
+def test_missing_document_number_routes_to_human_review(document_number):
+    applicant = ApplicantCase(
+        case_id="KYC-missing-document",
+        full_name="Alex Morgan",
+        date_of_birth="1990-05-15",
+        nationality="Indian",
+        document_number=document_number,
+    )
+    initial_state: WorkflowState = {
+        "applicant": applicant,
+        "path": [],
+    }
+
+    result = kyc_graph.invoke(initial_state)
+
+    assert result["screening"].sanctions_status == "not_screened"
+    assert "human_review" in result["path"]
+
+
+def test_blank_full_name_is_rejected():
+    with pytest.raises(ValidationError):
+        ApplicantCase(
+            case_id="KYC-blank-name",
+            full_name="   ",
+            date_of_birth="1990-05-15",
+            nationality="Indian",
+        )

@@ -36,7 +36,7 @@ def screen_node(state):
     extracted = state["extracted"]
 
     # Simulated screening results. Missing identifiers are not a clean result.
-    if extracted.document_number is None:
+    if not extracted.document_number or not extracted.document_number.strip():
         sanctions_status = "not_screened"
     elif extracted.document_number.endswith("99"):
         sanctions_status = "match"
