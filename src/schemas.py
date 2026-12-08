@@ -1,16 +1,36 @@
 
-from pydantic import BaseModel, Field
 from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+def validate_non_empty_string(value: str) -> str:
+    if not value.strip():
+        raise ValueError("Field cannot be empty or whitespace only")
+    return value
 
 
 # 1. Original customer application
 class ApplicantCase(BaseModel):
+
     case_id: str
     full_name: str
     date_of_birth: str
     nationality: str
     document_number: str | None = None
     pep_declared: bool = False
+    
+    @field_validator(
+    "case_id",
+    "full_name",
+    "date_of_birth",
+    "nationality"
+)
+    @classmethod
+    def check_required_strings(cls, value: str) -> str:
+        return validate_non_empty_string(value)
+    
+    
 
 
 # 2. Information extracted from documents
@@ -20,6 +40,15 @@ class ExtractedFields(BaseModel):
     nationality: str
     document_number: str | None = None
     pep_declared: bool
+
+    @field_validator(
+        "full_name",
+        "date_of_birth",
+        "nationality"
+    )
+    @classmethod
+    def check_required_strings(cls, value: str) -> str:
+        return validate_non_empty_string(value)
 
 
 # 3. Screening results
