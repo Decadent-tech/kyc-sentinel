@@ -1,7 +1,7 @@
 import pytest
 
 from src.mcp_server import screen_applicant
-
+from mcp.server.mcpserver.exceptions import ToolError   
 
 def test_valid_document_without_simulated_sanctions_suffix():
     result = screen_applicant("IND12345")
@@ -24,7 +24,7 @@ def test_valid_document_with_simulated_sanctions_suffix():
 
 
 def test_malformed_document_number_returns_validation_error():
-    with pytest.raises(ValueError, match="IND followed by 5 digits"):
+    with pytest.raises(ToolError, match="IND followed by 5 digits"):
         screen_applicant("not-a-document")
 
 

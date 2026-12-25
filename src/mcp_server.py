@@ -2,6 +2,8 @@
 import re
 import sys
 from pathlib import Path
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 # Add the project root to Python's import path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +30,7 @@ def screen_applicant(
         document_number is not None
         and re.fullmatch(r"IND\d{5}", document_number) is None
     ):
-        raise ValueError(
+        raise ToolError(
             "document_number must use the format IND followed by 5 digits"
         )
 
