@@ -86,7 +86,8 @@ def risk_node(state):
         reasons.append("PEP match detected")
 
     # New rule: missing document number
-    if not extracted.document_number:
+    doc = extracted.document_number
+    if not doc or not doc.strip():
         score += 25
         reasons.append("Document number missing")
 

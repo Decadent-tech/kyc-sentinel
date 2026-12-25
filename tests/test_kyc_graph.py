@@ -21,6 +21,8 @@ from src.schemas import ApplicantCase
         ("both", "IND12399", True, 100, "high", True, "match"),
 
         ("missing_document", None, False, 45, "medium", True, "not_screened"),
+
+        ("blank_document", "   ", False, 45, "medium", True, "not_screened"),
     ]
 )
 def test_kyc_workflow(
