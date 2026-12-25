@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-KYC workflows involve regulated decisions, sensitive customer information, and mandatory verification steps should not be entirely .
+KYC workflows involve regulated decisions, sensitive customer information, and mandatory verification steps. These steps should not be left entirely to autonomous agent decisions.
 
 Unrestricted autonomous agent behaviour could introduce unpredictable execution paths and inconsistent decisions.
 

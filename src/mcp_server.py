@@ -2,6 +2,8 @@
 import re
 import sys
 from pathlib import Path
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 # Add the project root to Python's import path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -11,7 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from mcp.server import MCPServer
 
 from src.nodes import screen_node
-from src.schemas import ApplicantCase
+from src.schemas import ExtractedFields
 
 
 mcp = MCPServer("KYC Sentinel")
@@ -28,12 +30,11 @@ def screen_applicant(
         document_number is not None
         and re.fullmatch(r"IND\d{5}", document_number) is None
     ):
-        raise ValueError(
+        raise ToolError(
             "document_number must use the format IND followed by 5 digits"
         )
 
-    applicant = ApplicantCase(
-        case_id="mcp-screening",
+    extracted = ExtractedFields(
         full_name="Unknown",
         date_of_birth="Unknown",
         nationality="Unknown",
@@ -42,7 +43,7 @@ def screen_applicant(
     )
 
     result = screen_node({
-        "extracted": applicant,
+        "extracted": extracted,
         "path": [],
     })
 
@@ -53,3 +54,7 @@ def screen_applicant(
         "pep_match": screening.pep_match,
         "screening_notes": screening.screening_notes,
     }
+
+
+if __name__ == "__main__":
+    mcp.run()
